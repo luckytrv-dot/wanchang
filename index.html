@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>萬昌旅行社 - 專業旅遊規劃</title>
+  <style>
+    :root {
+      --navy: #1a2e4a;
+      --navy-dark: #0f1e33;
+      --navy-light: #243a57;
+      --gold: #c9a84c;
+      --gold-light: #e0c07a;
+      --gold-dark: #a8883a;
+      --white: #ffffff;
+      --gray-light: #f5f6f8;
+      --gray: #6b7280;
+      --text: #1f2937;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Microsoft JhengHei', '微軟正黑體', 'Noto Sans TC', sans-serif;
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* ── 導覽列 ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      background: rgba(15, 30, 51, 0.97);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      padding: 0 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      border-bottom: 1px solid rgba(201, 168, 76, 0.25);
+    }
+
+    .nav-logo {
+      color: var(--gold);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-logo span {
+      color: var(--white);
+      font-weight: 300;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+    }
+
+    .nav-links {
+      display: flex;
+      list-style: none;
+      gap: 2rem;
+    }
+
+    .nav-links a {
+      color: rgba(255,255,255,0.85);
+      text-decoration: none;
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+      transition: color 0.2s;
+      padding-bottom: 2px;
+      border-bottom: 2px solid transparent;
+    }
+
+    .nav-links a:hover {
+      color: var(--gold);
+      border-bottom-color: var(--gold);
+    }
+
+    .nav-cta {
+      background: var(--gold);
+      color: var(--navy-dark) !important;
+      padding: 8px 20px;
+      border-radius: 4px;
+      font-weight: 700;
+      border-bottom: none !important;
+      transition: background 0.2s !important;
+    }
+
+    .nav-cta:hover { background: var(--gold-light) !important; }
+
+    /* ── 漢堡選單 ── */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: var(--white);
+      border-radius: 2px;
+      transition: 0.3s;
+    }
+
+    /* ── 首屏 ── */
+    #hero {
+      min-height: 100vh;
+      background: linear-gradient(150deg, var(--navy-dark) 0%, var(--navy) 50%, #1d3a5c 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 100px 5% 60px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 20% 60%, rgba(201,168,76,0.08) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 50% at 80% 30%, rgba(29,58,92,0.6) 0%, transparent 70%);
+    }
+
+    .hero-content { position: relative; max-width: 800px; }
+
+    .hero-badge {
+      display: inline-block;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-size: 0.78rem;
+      letter-spacing: 3px;
+      padding: 6px 18px;
+      border-radius: 20px;
+      margin-bottom: 28px;
+    }
+
+    #hero h1 {
+      font-size: clamp(2.4rem, 6vw, 4rem);
+      color: var(--white);
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 20px;
+    }
+
+    #hero h1 em {
+      color: var(--gold);
+      font-style: normal;
+    }
+
+    #hero p {
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      color: rgba(255,255,255,0.75);
+      max-width: 560px;
+      margin: 0 auto 40px;
+      line-height: 1.8;
+    }
+
+    .hero-btns {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--gold);
+      color: var(--navy-dark);
+      padding: 14px 36px;
+      border-radius: 4px;
+      font-size: 1rem;
+      font-weight: 700;
+      text-decoration: none;
+      letter-spacing: 1px;
+      transition: background 0.2s, transform 0.2s;
+      display: inline-block;
+    }
+
+    .btn-primary:hover { background: var(--gold-light); transform: translateY(-2px); }
+
+    .btn-outline {
+      border: 2px solid rgba(255,255,255,0.5);
+      color: var(--white);
+      padding: 14px 36px;
+      border-radius: 4px;
+      font-size: 1rem;
+      text-decoration: none;
+      letter-spacing: 1px;
+      transition: border-color 0.2s, transform 0.2s;
+      display: inline-block;
+    }
+
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-2px); }
+
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 3rem;
+      margin-top: 60px;
+      padding-top: 40px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      flex-wrap: wrap;
+    }
+
+    .stat-item { text-align: center; }
+
+    .stat-num {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--gold);
+      display: block;
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.6);
+      letter-spacing: 1px;
+    }
+
+    /* ── 通用 section ── */
+    section { padding: 90px 5%; }
+
+    .section-label {
+      color: var(--gold);
+      font-size: 0.78rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .section-title {
+      font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+      color: var(--navy-dark);
+      font-weight: 700;
+      margin-bottom: 16px;
+      line-height: 1.3;
+    }
+
+    .section-desc {
+      color: var(--gray);
+      font-size: 1rem;
+      max-width: 560px;
+      line-height: 1.8;
+    }
+
+    /* ── 公司簡介 ── */
+    #about {
+      background: var(--white);
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .about-visual {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
+      border-radius: 8px;
+      padding: 50px 40px;
+      color: var(--white);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .about-visual::after {
+      content: '';
+      position: absolute;
+      bottom: -30px;
+      right: -30px;
+      width: 140px;
+      height: 140px;
+      border: 2px solid rgba(201,168,76,0.2);
+      border-radius: 50%;
+    }
+
+    .about-visual::before {
+      content: '';
+      position: absolute;
+      top: -20px;
+      left: -20px;
+      width: 80px;
+      height: 80px;
+      border: 2px solid rgba(201,168,76,0.15);
+      border-radius: 50%;
+    }
+
+    .about-icon {
+      font-size: 3rem;
+      margin-bottom: 20px;
+      display: block;
+    }
+
+    .about-visual h3 {
+      font-size: 1.5rem;
+      color: var(--gold);
+      margin-bottom: 16px;
+    }
+
+    .about-visual p {
+      color: rgba(255,255,255,0.8);
+      line-height: 1.8;
+      font-size: 0.95rem;
+    }
+
+    .about-features {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 32px;
+    }
+
+    .feature-item {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(201,168,76,0.2);
+      border-radius: 6px;
+      padding: 16px;
+    }
+
+    .feature-item .icon { font-size: 1.4rem; margin-bottom: 8px; display: block; }
+    .feature-item h4 { color: var(--gold-light); font-size: 0.9rem; margin-bottom: 4px; }
+    .feature-item p { color: rgba(255,255,255,0.65); font-size: 0.8rem; line-height: 1.5; }
+
+    /* ── 熱門行程 ── */
+    #tours { background: var(--gray-light); }
+
+    .tours-header {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+
+    .tours-header .section-desc { margin: 0 auto; }
+
+    .tours-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .tour-card {
+      background: var(--white);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+      transition: transform 0.25s, box-shadow 0.25s;
+      cursor: pointer;
+    }
+
+    .tour-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 32px rgba(26,46,74,0.15);
+    }
+
+    .card-img {
+      height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.5rem;
+      position: relative;
+    }
+
+    .card-img .tag {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: var(--gold);
+      color: var(--navy-dark);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      letter-spacing: 1px;
+    }
+
+    .card-body { padding: 22px; }
+
+    .card-body h3 {
+      font-size: 1.1rem;
+      color: var(--navy-dark);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .card-body p {
+      font-size: 0.87rem;
+      color: var(--gray);
+      line-height: 1.7;
+      margin-bottom: 18px;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 14px;
+      border-top: 1px solid #f0f0f0;
+    }
+
+    .price {
+      color: var(--navy-dark);
+      font-weight: 700;
+    }
+
+    .price span {
+      color: var(--gold-dark);
+      font-size: 1.15rem;
+    }
+
+    .card-link {
+      color: var(--gold-dark);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      letter-spacing: 0.5px;
+    }
+
+    .card-link:hover { color: var(--navy); }
+
+    /* ── 聯絡表單 ── */
+    #contact { background: var(--white); }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 60px;
+      align-items: start;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .contact-info h3 {
+      font-size: 1.4rem;
+      color: var(--navy-dark);
+      font-weight: 700;
+      margin-bottom: 24px;
+    }
+
+    .info-item {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 20px;
+      align-items: flex-start;
+    }
+
+    .info-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--navy);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .info-text strong {
+      display: block;
+      color: var(--navy-dark);
+      font-size: 0.88rem;
+      margin-bottom: 2px;
+    }
+
+    .info-text span {
+      color: var(--gray);
+      font-size: 0.85rem;
+      line-height: 1.6;
+    }
+
+    .contact-hours {
+      background: var(--gray-light);
+      border-left: 3px solid var(--gold);
+      padding: 16px 20px;
+      border-radius: 0 6px 6px 0;
+      margin-top: 28px;
+    }
+
+    .contact-hours h4 { color: var(--navy-dark); font-size: 0.9rem; margin-bottom: 8px; }
+    .contact-hours p { color: var(--gray); font-size: 0.85rem; line-height: 1.7; }
+
+    /* 表單 */
+    .form-card {
+      background: var(--gray-light);
+      border-radius: 10px;
+      padding: 40px;
+    }
+
+    .form-card h3 {
+      font-size: 1.3rem;
+      color: var(--navy-dark);
+      font-weight: 700;
+      margin-bottom: 28px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-group { margin-bottom: 18px; }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--navy-dark);
+      font-weight: 600;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .form-group label .req { color: var(--gold-dark); margin-left: 2px; }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid #dde2ea;
+      border-radius: 5px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--white);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(26,46,74,0.08);
+    }
+
+    .form-group textarea { resize: vertical; min-height: 110px; }
+
+    .form-submit {
+      width: 100%;
+      padding: 14px;
+      background: var(--navy);
+      color: var(--white);
+      border: none;
+      border-radius: 5px;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+      margin-top: 8px;
+      font-family: inherit;
+    }
+
+    .form-submit:hover { background: var(--gold); color: var(--navy-dark); transform: translateY(-1px); }
+
+    .form-note {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--gray);
+      margin-top: 12px;
+    }
+
+    /* ── 頁尾 ── */
+    footer {
+      background: var(--navy-dark);
+      color: rgba(255,255,255,0.7);
+      padding: 50px 5% 30px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 48px;
+      max-width: 1100px;
+      margin: 0 auto 40px;
+    }
+
+    .footer-brand h2 {
+      color: var(--gold);
+      font-size: 1.2rem;
+      letter-spacing: 2px;
+      margin-bottom: 14px;
+    }
+
+    .footer-brand p {
+      font-size: 0.85rem;
+      line-height: 1.8;
+      color: rgba(255,255,255,0.55);
+    }
+
+    .footer-col h4 {
+      color: var(--white);
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(201,168,76,0.25);
+    }
+
+    .footer-col ul { list-style: none; }
+
+    .footer-col ul li {
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+    }
+
+    .footer-col ul li a {
+      color: rgba(255,255,255,0.55);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-col ul li a:hover { color: var(--gold); }
+
+    .footer-bottom {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.35);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .footer-bottom a { color: var(--gold); text-decoration: none; }
+
+    /* ── 成功訊息 ── */
+    .success-msg {
+      display: none;
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      border-radius: 6px;
+      padding: 16px;
+      color: #065f46;
+      font-size: 0.9rem;
+      margin-top: 16px;
+      text-align: center;
+    }
+
+    /* ── 響應式 ── */
+    @media (max-width: 900px) {
+      .about-grid, .contact-grid { grid-template-columns: 1fr; }
+      .tours-grid { grid-template-columns: repeat(2, 1fr); }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      nav { padding: 0 4%; }
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .tours-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; gap: 28px; }
+      .form-card { padding: 28px 20px; }
+      .hero-stats { gap: 1.5rem; }
+      .about-features { grid-template-columns: 1fr; }
+    }
+
+    /* 平滑滾動 */
+    html { scroll-behavior: smooth; }
+  </style>
+</head>
+<body>
+
+<!-- ── 導覽列 ── -->
+<nav>
+  <a href="#hero" class="nav-logo">
+    萬昌旅行社
+    <span>WANCHANG TRAVEL</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#about">關於我們</a></li>
+    <li><a href="#tours">熱門行程</a></li>
+    <li><a href="#contact">聯絡我們</a></li>
+    <li><a href="#contact" class="nav-cta">立即諮詢</a></li>
+  </ul>
+  <div class="hamburger" onclick="toggleMenu(this)">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ── 首屏 ── -->
+<section id="hero">
+  <div class="hero-content">
+    <div class="hero-badge">專業旅遊規劃 · 值得信賴的旅伴</div>
+    <h1>帶您探索<em>世界的每一個角落</em></h1>
+    <p>萬昌旅行社擁有逾二十年豐富旅遊規劃經驗，提供日本、歐洲、東南亞等全球行程，以及專屬客製包團服務，讓每一趟旅程都成為難忘的回憶。</p>
+    <div class="hero-btns">
+      <a href="#tours" class="btn-primary">探索熱門行程</a>
+      <a href="#contact" class="btn-outline">免費諮詢規劃</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <span class="stat-num">20+</span>
+        <span class="stat-label">年專業經驗</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">5,000+</span>
+        <span class="stat-label">服務旅客人次</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">30+</span>
+        <span class="stat-label">覆蓋國家地區</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">98%</span>
+        <span class="stat-label">旅客滿意度</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── 公司簡介 ── -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-visual">
+      <span class="about-icon">✈️</span>
+      <h3>二十年旅遊專業，陪伴您走遍世界</h3>
+      <p>萬昌旅行社自民國八十年代創立至今，始終以客為本，秉持誠信、專業、用心的服務理念，為每位旅客量身打造最適合的旅遊方案。</p>
+      <div class="about-features">
+        <div class="feature-item">
+          <span class="icon">🛡️</span>
+          <h4>品質保障</h4>
+          <p>精選合作飯店與航空，全程品質把關</p>
+        </div>
+        <div class="feature-item">
+          <span class="icon">👨‍💼</span>
+          <h4>專業領隊</h4>
+          <p>持照領隊隨行，語言溝通無障礙</p>
+        </div>
+        <div class="feature-item">
+          <span class="icon">📞</span>
+          <h4>24 小時支援</h4>
+          <p>旅途中緊急協助，全天候服務</p>
+        </div>
+        <div class="feature-item">
+          <span class="icon">🎯</span>
+          <h4>客製規劃</h4>
+          <p>依需求彈性安排，打造專屬行程</p>
+        </div>
+      </div>
+    </div>
+    <div>
+      <span class="section-label">ABOUT US</span>
+      <h2 class="section-title">用心規劃每一段旅程，<br>讓旅行成為最美的記憶</h2>
+      <p class="section-desc" style="margin-bottom:24px;">
+        我們相信，旅行不只是移動，更是一種生命的豐富。無論是蜜月旅行、家庭親子遊、企業獎勵旅遊，還是個人深度探索，萬昌旅行社都能為您提供最貼心的安排。
+      </p>
+      <p class="section-desc">
+        我們的資深顧問團隊，熟悉各地文化與旅遊動態，從行程規劃、機票訂位、飯店安排到簽證辦理，一站式服務讓您出發前毫無後顧之憂。
+      </p>
+      <div style="margin-top: 36px; display: flex; gap: 16px; flex-wrap: wrap;">
+        <a href="#tours" class="btn-primary">查看行程</a>
+        <a href="#contact" style="color: var(--navy); font-weight:600; text-decoration:none; display:flex; align-items:center; gap:6px; font-size:0.95rem;">
+          聯絡顧問 →
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── 熱門行程 ── -->
+<section id="tours">
+  <div class="tours-header">
+    <span class="section-label">POPULAR TOURS</span>
+    <h2 class="section-title">熱門行程精選</h2>
+    <p class="section-desc">精心挑選六大熱門目的地，每條路線皆由專業顧問規劃，確保行程豐富、安心、省心。</p>
+  </div>
+  <div class="tours-grid" id="toursGrid">
+    <!-- 由 JS 動態載入 -->
+    <div style="grid-column:1/-1;text-align:center;padding:40px;color:#6b7280;">載入中…</div>
+  </div>
+</section>
+
+<!-- ── 行程詳情 Modal ── -->
+<div id="tourDetailOverlay" style="
+  display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6);
+  z-index:2000; align-items:flex-start; justify-content:center;
+  padding:24px 16px; overflow-y:auto;
+">
+  <div style="
+    background:#fff; border-radius:14px; width:100%; max-width:620px;
+    margin:auto; box-shadow:0 24px 64px rgba(0,0,0,0.3);
+    animation: modalIn .25s ease; position:relative;
+  ">
+    <!-- 頭部背景 -->
+    <div id="tourDetailHeader" style="
+      height:200px; display:flex; align-items:center; justify-content:center;
+      font-size:4.5rem; position:relative; border-radius:14px 14px 0 0; overflow:hidden;
+    ">
+      <span id="tourDetailEmoji"></span>
+      <span id="tourDetailBadge" style="
+        position:absolute; top:16px; right:16px;
+        background:#c9a84c; color:#0f1e33; font-size:0.75rem;
+        font-weight:700; padding:4px 14px; border-radius:20px; letter-spacing:1px;
+      "></span>
+      <button onclick="closeTourDetail()" style="
+        position:absolute; top:14px; left:14px; width:36px; height:36px;
+        border-radius:50%; border:none; background:rgba(0,0,0,0.3);
+        color:#fff; font-size:1rem; cursor:pointer; line-height:1;
+      ">✕</button>
+    </div>
+
+    <div style="padding:28px 32px 36px;">
+      <!-- 標題與簡介 -->
+      <h2 id="tourDetailTitle" style="font-size:1.45rem;color:#0f1e33;margin-bottom:8px;font-weight:700;"></h2>
+      <p id="tourDetailDesc" style="color:#6b7280;line-height:1.8;margin-bottom:20px;font-size:0.92rem;"></p>
+
+      <!-- 起價列 -->
+      <div style="background:#f5f6f8;border-radius:8px;padding:14px 18px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <div style="font-size:0.75rem;color:#9ca3af;margin-bottom:3px;letter-spacing:1px;">起　價</div>
+          <div id="tourDetailPrice" style="font-size:1.4rem;font-weight:700;color:#c9a84c;"></div>
+        </div>
+        <div style="font-size:0.78rem;color:#9ca3af;text-align:right;line-height:1.7;">
+          實際費用依出發日期<br>人數及艙等而定
+        </div>
+      </div>
+
+      <!-- 每日行程 -->
+      <div id="tourItineraryWrap">
+        <div style="font-size:0.8rem;font-weight:700;letter-spacing:2px;color:#1a2e4a;margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+          <span style="display:inline-block;width:3px;height:14px;background:#c9a84c;border-radius:2px;"></span>
+          每日行程
+        </div>
+        <div id="tourItinerary"></div>
+      </div>
+
+      <!-- 底部按鈕 -->
+      <div style="display:flex;gap:12px;margin-top:28px;">
+        <button onclick="goToContact()" style="
+          flex:1; background:#1a2e4a; color:#fff; padding:14px 20px;
+          border-radius:6px; border:none; font-weight:700; font-size:0.95rem;
+          cursor:pointer; font-family:inherit; letter-spacing:1px;
+          transition:background .2s, color .2s;
+        " onmouseover="this.style.background='#c9a84c';this.style.color='#0f1e33'"
+           onmouseout="this.style.background='#1a2e4a';this.style.color='#fff'">
+          ✉ 索取報價 / 立即諮詢
+        </button>
+        <button onclick="closeTourDetail()" style="
+          padding:14px 20px; border:1.5px solid #e5e7eb; border-radius:6px;
+          background:transparent; color:#6b7280; font-size:0.9rem;
+          cursor:pointer; font-family:inherit; white-space:nowrap;
+        ">關閉</button>
+      </div>
+    </div>
+  </div>
+</div>
+<style>
+@keyframes modalIn {
+  from { opacity:0; transform:translateY(16px) scale(.98); }
+  to   { opacity:1; transform:translateY(0) scale(1); }
+}
+.itinerary-day {
+  display:flex; gap:14px; margin-bottom:0;
+}
+.itinerary-day:last-child .day-line { display:none; }
+.day-dot {
+  display:flex; flex-direction:column; align-items:center; flex-shrink:0;
+}
+.day-dot-circle {
+  width:32px; height:32px; border-radius:50%;
+  background:#1a2e4a; color:#c9a84c;
+  display:flex; align-items:center; justify-content:center;
+  font-size:0.65rem; font-weight:700; letter-spacing:0; flex-shrink:0;
+  text-align:center; line-height:1.1;
+}
+.day-line {
+  flex:1; width:2px; background:#e5e7eb; margin:4px auto 0;
+}
+.day-content { padding-bottom:20px; flex:1; }
+.day-content h4 { font-size:0.9rem; color:#1f2937; font-weight:700; margin-bottom:4px; }
+.day-content p  { font-size:0.83rem; color:#6b7280; line-height:1.7; }
+</style>
+
+<!-- ── 聯絡表單 ── -->
+<section id="contact">
+  <div class="contact-grid">
+    <div class="contact-info">
+      <span class="section-label">CONTACT US</span>
+      <h2 class="section-title">聯絡我們</h2>
+      <p class="section-desc" style="margin-bottom: 32px;">
+        有任何行程疑問或想了解更多，歡迎來電或填寫表單，我們的旅遊顧問將在一個工作天內與您聯繫。
+      </p>
+
+      <div class="info-item">
+        <div class="info-icon">📍</div>
+        <div class="info-text">
+          <strong>公司地址</strong>
+          <span>台北市中山區○○路○○號○樓<br>（示意資料，請替換）</span>
+        </div>
+      </div>
+
+      <div class="info-item">
+        <div class="info-icon">📞</div>
+        <div class="info-text">
+          <strong>服務電話</strong>
+          <span>(02) 2XXX-XXXX（示意資料）<br>0800-XXX-XXX 免費專線</span>
+        </div>
+      </div>
+
+      <div class="info-item">
+        <div class="info-icon">📧</div>
+        <div class="info-text">
+          <strong>電子信箱</strong>
+          <span>service@wanchang-travel.com.tw<br>（示意資料，請替換）</span>
+        </div>
+      </div>
+
+      <div class="info-item">
+        <div class="info-icon">📱</div>
+        <div class="info-text">
+          <strong>LINE 官方帳號</strong>
+          <span>@wanchang（示意資料，請替換）</span>
+        </div>
+      </div>
+
+      <div class="contact-hours">
+        <h4>服務時間</h4>
+        <p>
+          週一至週五：09:00 – 18:00<br>
+          週六：09:00 – 13:00<br>
+          週日及國定假日：休息
+        </p>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <h3>線上諮詢表單</h3>
+      <form id="contactForm" onsubmit="submitForm(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label>姓名 <span class="req">*</span></label>
+            <input type="text" placeholder="您的姓名" required>
+          </div>
+          <div class="form-group">
+            <label>聯絡電話 <span class="req">*</span></label>
+            <input type="tel" placeholder="09XX-XXX-XXX" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>電子信箱 <span class="req">*</span></label>
+          <input type="email" placeholder="your@email.com" required>
+        </div>
+        <div class="form-group">
+          <label>想諮詢的行程</label>
+          <select>
+            <option value="" disabled selected>請選擇行程方向</option>
+            <option>日本行程</option>
+            <option>韓國行程</option>
+            <option>歐洲行程</option>
+            <option>東南亞行程</option>
+            <option>台灣國旅</option>
+            <option>客製包團</option>
+            <option>其他（請於備註說明）</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>需求說明</label>
+          <textarea placeholder="請描述您的旅遊需求，例如：出發日期、人數、預算、特殊需求等……"></textarea>
+        </div>
+        <button type="submit" class="form-submit">送出諮詢</button>
+        <p class="form-note">我們重視您的隱私，填寫資料僅供本次行程諮詢使用。</p>
+        <div class="success-msg" id="successMsg">
+          ✅ 感謝您的諮詢！我們的顧問將於一個工作天內與您聯繫。
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ── 頁尾 ── -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <h2>萬昌旅行社</h2>
+      <p>二十年來，我們用專業與熱情，陪伴每一位旅客探索世界，創造無數珍貴的旅行回憶。</p>
+      <p style="margin-top: 12px;">交通部觀光署核准旅行業執照<br>品保協會會員 · 履約保證</p>
+    </div>
+    <div class="footer-col">
+      <h4>熱門行程</h4>
+      <ul>
+        <li><a href="#tours">日本精選行程</a></li>
+        <li><a href="#tours">韓國深度遊</a></li>
+        <li><a href="#tours">歐洲經典遊</a></li>
+        <li><a href="#tours">東南亞度假</a></li>
+        <li><a href="#tours">台灣國旅</a></li>
+        <li><a href="#tours">客製包團</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>服務資訊</h4>
+      <ul>
+        <li><a href="#about">關於萬昌</a></li>
+        <li><a href="#contact">聯絡我們</a></li>
+        <li><a href="#contact">線上諮詢</a></li>
+        <li><a href="#">旅遊須知</a></li>
+        <li><a href="#">隱私政策</a></li>
+        <li><a href="#">訂購條款</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2024 萬昌旅行社 版權所有．旅行業執照字號：（示意資料）</span>
+    <span>設計製作 · All Rights Reserved</span>
+  </div>
+</footer>
+
+<script>
+  // ── 行程動態載入 ────────────────────────────────────────
+  window._tours = [];
+
+  window.openTourDetail = async function(id) {
+    // 每次都從 API 抓最新資料，確保後台更新後即時反映
+    try {
+      const res = await fetch('/api/tours');
+      window._tours = await res.json();
+    } catch {}
+
+    const t = window._tours.find(t => t.id === id);
+    if (!t) return;
+
+    document.getElementById('tourDetailHeader').style.background = t.bg_color;
+    document.getElementById('tourDetailEmoji').textContent = t.emoji;
+    document.getElementById('tourDetailBadge').textContent = t.badge || '';
+    document.getElementById('tourDetailTitle').textContent = t.title;
+    document.getElementById('tourDetailDesc').textContent = t.description;
+    document.getElementById('tourDetailPrice').textContent = t.price;
+
+    // 每日行程
+    const itin = Array.isArray(t.itinerary) ? t.itinerary : [];
+    const wrap = document.getElementById('tourItineraryWrap');
+    const container = document.getElementById('tourItinerary');
+    if (itin.length === 0) {
+      wrap.style.display = 'none';
+    } else {
+      wrap.style.display = 'block';
+      container.innerHTML = itin.map(d => `
+        <div class="itinerary-day">
+          <div class="day-dot">
+            <div class="day-dot-circle">${d.day}</div>
+            <div class="day-line"></div>
+          </div>
+          <div class="day-content">
+            <h4>${d.title}</h4>
+            <p>${d.desc}</p>
+          </div>
+        </div>`).join('');
+    }
+
+    const overlay = document.getElementById('tourDetailOverlay');
+    overlay.style.display = 'flex';
+    overlay.scrollTop = 0;
+    document.body.style.overflow = 'hidden';
+  };
+
+  window.closeTourDetail = function() {
+    document.getElementById('tourDetailOverlay').style.display = 'none';
+    document.body.style.overflow = '';
+  };
+
+  window.goToContact = function() {
+    window.closeTourDetail();
+    setTimeout(() => {
+      document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+    }, 150);
+  };
+
+  document.getElementById('tourDetailOverlay').addEventListener('click', function(e) {
+    if (e.target === this) window.closeTourDetail();
+  });
+
+  async function loadTours() {
+    const grid = document.getElementById('toursGrid');
+    try {
+      const res = await fetch('/api/tours');
+      const tours = await res.json();
+      window._tours = tours;
+      if (!tours.length) {
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#6b7280;">目前無行程資料</div>';
+        return;
+      }
+      grid.innerHTML = tours.map(t => `
+        <div class="tour-card" style="cursor:pointer;" data-tour-id="${t.id}">
+          <div class="card-img" style="background:${t.bg_color}">
+            <span style="font-size:3.5rem">${t.emoji}</span>
+            ${t.badge ? `<span class="tag">${t.badge}</span>` : ''}
+          </div>
+          <div class="card-body">
+            <h3>${t.title}</h3>
+            <p>${t.description}</p>
+            <div class="card-footer">
+              <div class="price">起價 <span>${t.price}</span></div>
+              <span class="card-link">查看詳情 →</span>
+            </div>
+          </div>
+        </div>`).join('');
+
+      // 用事件委派綁定點擊，避免 inline onclick 的作用域問題
+      grid.addEventListener('click', function(e) {
+        const card = e.target.closest('[data-tour-id]');
+        if (card) window.openTourDetail(parseInt(card.dataset.tourId));
+      });
+    } catch(err) {
+      console.error(err);
+      grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#6b7280;">行程載入失敗，請重新整理頁面。</div>';
+    }
+  }
+
+  loadTours();
+
+  function toggleMenu(el) {
+    const links = document.querySelector('.nav-links');
+    links.style.display = links.style.display === 'flex' ? 'none' : 'flex';
+    links.style.flexDirection = 'column';
+    links.style.position = 'absolute';
+    links.style.top = '64px';
+    links.style.left = '0';
+    links.style.right = '0';
+    links.style.background = 'rgba(15,30,51,0.98)';
+    links.style.padding = '20px 5%';
+    links.style.gap = '16px';
+  }
+
+  async function submitForm(e) {
+    e.preventDefault();
+    const form = e.target;
+    const btn = form.querySelector('.form-submit');
+    btn.disabled = true;
+    btn.textContent = '送出中…';
+    const fields = form.querySelectorAll('input, select, textarea');
+    const data = {
+      name:    fields[0].value,
+      phone:   fields[1].value,
+      email:   fields[2].value,
+      tour:    fields[3].value,
+      message: fields[4].value,
+    };
+    try {
+      const r = await fetch('/api/inquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      if (!r.ok) throw new Error();
+      const msg = document.getElementById('successMsg');
+      msg.style.display = 'block';
+      form.reset();
+      setTimeout(() => { msg.style.display = 'none'; }, 6000);
+    } catch {
+      alert('送出失敗，請稍後再試或直接來電洽詢。');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '送出諮詢';
+    }
+  }
+
+  // 滾動時導覽列加陰影
+  window.addEventListener('scroll', () => {
+    const nav = document.querySelector('nav');
+    nav.style.boxShadow = window.scrollY > 10 ? '0 4px 20px rgba(0,0,0,0.3)' : 'none';
+  });
+</script>
+</body>
+</html>

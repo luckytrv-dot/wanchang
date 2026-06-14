@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>萬昌旅行社 — 後台管理</title>
+<style>
+:root {
+  --navy:#1a2e4a; --navy-dark:#0f1e33; --gold:#c9a84c; --gold-light:#e0c07a;
+  --white:#fff; --bg:#f0f2f5; --gray:#6b7280; --border:#e5e7eb;
+  --red:#ef4444; --green:#10b981;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Microsoft JhengHei','Noto Sans TC',sans-serif;background:var(--bg);color:#1f2937;}
+
+/* ── 登入 ── */
+#loginPage{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--navy-dark),var(--navy));}
+.login-box{background:#fff;border-radius:12px;padding:44px 40px;width:360px;box-shadow:0 20px 60px rgba(0,0,0,.3);}
+.login-box .logo{color:var(--gold);font-size:1rem;font-weight:700;letter-spacing:2px;margin-bottom:20px;display:block;}
+.login-box h1{color:var(--navy-dark);font-size:1.4rem;margin-bottom:4px;}
+.login-box p{color:var(--gray);font-size:.85rem;margin-bottom:28px;}
+
+/* ── 布局 ── */
+#app{display:none;height:100vh;overflow:hidden;}
+.layout{display:flex;height:100vh;}
+.sidebar{width:220px;background:var(--navy-dark);display:flex;flex-direction:column;flex-shrink:0;}
+.sidebar-brand{padding:24px 20px 20px;border-bottom:1px solid rgba(255,255,255,.07);}
+.sidebar-brand h2{color:var(--gold);font-size:1rem;letter-spacing:2px;}
+.sidebar-brand p{color:rgba(255,255,255,.4);font-size:.72rem;margin-top:3px;}
+.sidebar-admin{padding:14px 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.07);}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:700;color:var(--navy-dark);}
+.admin-info span{color:rgba(255,255,255,.85);font-size:.85rem;display:block;}
+.admin-info small{color:rgba(255,255,255,.4);font-size:.72rem;}
+nav.snav{flex:1;padding:12px 0;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:11px 20px;color:rgba(255,255,255,.6);font-size:.88rem;cursor:pointer;transition:.15s;border-left:3px solid transparent;user-select:none;}
+.nav-item:hover{color:#fff;background:rgba(255,255,255,.04);}
+.nav-item.active{color:var(--gold);background:rgba(201,168,76,.08);border-left-color:var(--gold);}
+.badge-count{margin-left:auto;background:var(--red);color:#fff;font-size:.7rem;border-radius:10px;padding:2px 7px;font-weight:700;}
+.sidebar-footer{padding:16px 20px;border-top:1px solid rgba(255,255,255,.07);}
+.sidebar-footer button{width:100%;padding:9px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.6);border-radius:6px;cursor:pointer;font-size:.82rem;font-family:inherit;transition:.2s;}
+.sidebar-footer button:hover{background:rgba(255,255,255,.1);color:#fff;}
+
+/* ── 主內容 ── */
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column;}
+.topbar{background:#fff;padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);flex-shrink:0;position:sticky;top:0;z-index:10;}
+.topbar h2{font-size:1.1rem;color:var(--navy-dark);font-weight:700;}
+.content{padding:28px;flex:1;}
+.page{display:none;}.page.active{display:block;}
+
+/* ── 卡片 ── */
+.card{background:#fff;border-radius:10px;box-shadow:0 1px 6px rgba(0,0,0,.06);}
+.card-header{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.card-header h3{font-size:.95rem;color:var(--navy-dark);font-weight:700;}
+.card-body{padding:22px;}
+
+/* ── 統計 ── */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+.stat-card{background:#fff;border-radius:10px;padding:20px;box-shadow:0 1px 6px rgba(0,0,0,.06);display:flex;align-items:center;gap:16px;}
+.stat-icon{width:48px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;}
+.ic-navy{background:rgba(26,46,74,.1);} .ic-gold{background:rgba(201,168,76,.1);}
+.ic-green{background:rgba(16,185,129,.1);} .ic-red{background:rgba(239,68,68,.1);}
+.stat-num{font-size:1.6rem;font-weight:700;color:var(--navy-dark);line-height:1;}
+.stat-label{font-size:.8rem;color:var(--gray);margin-top:4px;}
+
+/* ── 表格 ── */
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:.88rem;}
+th{text-align:left;padding:12px 14px;background:#f9fafb;color:var(--gray);font-weight:600;font-size:.8rem;border-bottom:1px solid var(--border);white-space:nowrap;}
+td{padding:12px 14px;border-bottom:1px solid #f3f4f6;vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#fafbfc;}
+.actions{display:flex;gap:6px;}
+
+/* ── 標籤 ── */
+.tag{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.75rem;font-weight:600;}
+.t-gold{background:rgba(201,168,76,.15);color:#a8883a;}
+.t-on{background:rgba(16,185,129,.12);color:#059669;}
+.t-off{background:rgba(107,114,128,.12);color:#6b7280;}
+.t-unread{background:rgba(239,68,68,.12);color:#dc2626;}
+.t-read{background:rgba(59,130,246,.12);color:#2563eb;}
+.t-replied{background:rgba(16,185,129,.12);color:#059669;}
+
+/* ── 表單元素 ── */
+.fg{margin-bottom:16px;}
+.fg label{display:block;font-size:.82rem;font-weight:600;color:var(--navy-dark);margin-bottom:5px;}
+.fg input,.fg select,.fg textarea{width:100%;padding:10px 13px;border:1.5px solid var(--border);border-radius:6px;font-size:.9rem;font-family:inherit;outline:none;transition:border-color .2s;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--navy);}
+.fg textarea{resize:vertical;min-height:80px;}
+.gr2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.span2{grid-column:1/-1;}
+
+/* ── 按鈕 ── */
+.btn{padding:10px 20px;border:none;border-radius:6px;font-size:.9rem;font-family:inherit;cursor:pointer;transition:.2s;font-weight:600;}
+.btn-primary{background:var(--navy);color:#fff;} .btn-primary:hover{background:#243a57;}
+.btn-gold{background:var(--gold);color:var(--navy-dark);} .btn-gold:hover{background:var(--gold-light);}
+.btn-danger{background:var(--red);color:#fff;} .btn-danger:hover{background:#dc2626;}
+.btn-ghost{background:transparent;border:1.5px solid var(--border);color:var(--gray);} .btn-ghost:hover{border-color:var(--navy);color:var(--navy);}
+.btn-sm{padding:6px 14px;font-size:.8rem;}
+.btn-block{width:100%;}
+
+/* ── Modal ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto;}
+.overlay.open{display:flex;}
+.modal{background:#fff;border-radius:12px;width:100%;max-width:600px;margin:auto;box-shadow:0 20px 60px rgba(0,0,0,.2);}
+.modal-hd{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff;border-radius:12px 12px 0 0;}
+.modal-hd h3{font-size:1rem;color:var(--navy-dark);font-weight:700;}
+.mc{cursor:pointer;font-size:1.2rem;color:var(--gray);background:none;border:none;}
+.modal-bd{padding:24px;}
+.modal-ft{padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end;}
+
+/* ── 每日行程編輯器 ── */
+.itin-section{border-top:1px solid var(--border);margin-top:16px;padding-top:16px;}
+.itin-section h4{font-size:.88rem;font-weight:700;color:var(--navy-dark);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.itin-section h4::before{content:'';display:inline-block;width:3px;height:14px;background:var(--gold);border-radius:2px;}
+.itin-row{background:#f9fafb;border:1.5px solid var(--border);border-radius:8px;padding:14px;margin-bottom:10px;}
+.itin-row-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.itin-row-hd span{font-size:.8rem;font-weight:700;color:var(--navy-dark);}
+.itin-grid{display:grid;grid-template-columns:110px 1fr;gap:10px;margin-bottom:8px;}
+.itin-label{font-size:.72rem;color:var(--gray);font-weight:600;margin-bottom:4px;}
+.itin-input{width:100%;padding:7px 10px;border:1.5px solid var(--border);border-radius:5px;font-size:.85rem;font-family:inherit;outline:none;}
+.itin-input:focus{border-color:var(--navy);}
+.itin-textarea{width:100%;padding:7px 10px;border:1.5px solid var(--border);border-radius:5px;font-size:.85rem;font-family:inherit;outline:none;resize:vertical;min-height:70px;}
+.itin-textarea:focus{border-color:var(--navy);}
+.itin-empty{color:var(--gray);font-size:.82rem;padding:8px 0;}
+
+/* ── 諮詢詳情 ── */
+.inq-field{margin-bottom:12px;}
+.inq-field label{font-weight:600;color:var(--navy-dark);display:block;font-size:.8rem;margin-bottom:2px;}
+.inq-field span{color:#374151;font-size:.9rem;}
+
+/* ── 色票 ── */
+.color-picker{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;}
+.cswatch{width:36px;height:36px;border-radius:6px;cursor:pointer;border:2px solid transparent;transition:.15s;}
+.cswatch.sel,.cswatch:hover{border-color:var(--navy);transform:scale(1.1);}
+
+/* ── Toast ── */
+#toast{position:fixed;bottom:24px;right:24px;padding:12px 20px;border-radius:8px;font-size:.88rem;font-weight:600;z-index:9999;transform:translateY(100px);opacity:0;transition:.3s;}
+#toast.show{transform:translateY(0);opacity:1;}
+#toast.ok{background:#ecfdf5;color:#065f46;border:1px solid #6ee7b7;}
+#toast.err{background:#fef2f2;color:#7f1d1d;border:1px solid #fca5a5;}
+
+/* ── 篩選 ── */
+.filter-bar{display:flex;gap:10px;align-items:center;}
+.filter-bar select{padding:7px 12px;border:1.5px solid var(--border);border-radius:6px;font-size:.85rem;font-family:inherit;outline:none;}
+
+.err-msg{color:var(--red);font-size:.82rem;margin-top:8px;display:none;}
+</style>
+</head>
+<body>
+
+<!-- 登入頁 -->
+<div id="loginPage">
+  <div class="login-box">
+    <span class="logo">萬昌旅行社</span>
+    <h1>後台管理系統</h1>
+    <p>請輸入管理員帳號與密碼</p>
+    <div class="fg"><label>帳號</label><input id="lu" type="text" value="admin"></div>
+    <div class="fg"><label>密碼</label><input id="lp" type="password" value="admin1234" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <p class="err-msg" id="lerr">帳號或密碼錯誤</p>
+    <button class="btn btn-primary btn-block" style="margin-top:8px" onclick="doLogin()">登入</button>
+  </div>
+</div>
+
+<!-- 主後台 -->
+<div id="app">
+ <div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><h2>萬昌旅行社</h2><p>後台管理系統</p></div>
+    <div class="sidebar-admin">
+      <div class="avatar" id="av">A</div>
+      <div class="admin-info"><span id="anSide">管理員</span><small>系統管理員</small></div>
+    </div>
+    <nav class="snav">
+      <div class="nav-item active" onclick="gotoPage('dashboard',this)"><span>📊</span> 儀表板</div>
+      <div class="nav-item" onclick="gotoPage('tours',this)"><span>🗺️</span> 行程管理</div>
+      <div class="nav-item" onclick="gotoPage('inquiries',this)">
+        <span>📩</span> 諮詢收件匣
+        <span class="badge-count" id="ubadge" style="display:none">0</span>
+      </div>
+      <div class="nav-item" onclick="gotoPage('company',this)"><span>🏢</span> 公司資訊</div>
+      <div class="nav-item" onclick="gotoPage('password',this)"><span>🔑</span> 修改密碼</div>
+    </nav>
+    <div class="sidebar-footer"><button onclick="doLogout()">⬅ 登出系統</button></div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <h2 id="pageTitle">儀表板</h2>
+      <span style="font-size:.82rem;color:var(--gray)">歡迎，<span id="anTop"></span></span>
+    </div>
+    <div class="content">
+
+      <!-- 儀表板 -->
+      <div id="page-dashboard" class="page active">
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-icon ic-navy">🗺️</div><div><div class="stat-num" id="s-tours">0</div><div class="stat-label">行程總數</div></div></div>
+          <div class="stat-card"><div class="stat-icon ic-red">📩</div><div><div class="stat-num" id="s-unread">0</div><div class="stat-label">未讀諮詢</div></div></div>
+          <div class="stat-card"><div class="stat-icon ic-gold">📋</div><div><div class="stat-num" id="s-total">0</div><div class="stat-label">諮詢總數</div></div></div>
+          <div class="stat-card"><div class="stat-icon ic-green">✅</div><div><div class="stat-num" id="s-replied">0</div><div class="stat-label">已回覆</div></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>最新諮詢</h3><button class="btn btn-sm btn-ghost" onclick="gotoPage('inquiries')">查看全部</button></div>
+          <div class="card-body"><div class="table-wrap"><table>
+            <thead><tr><th>姓名</th><th>電話</th><th>諮詢行程</th><th>狀態</th><th>時間</th></tr></thead>
+            <tbody id="dbInq"></tbody>
+          </table></div></div>
+        </div>
+      </div>
+
+      <!-- 行程管理 -->
+      <div id="page-tours" class="page">
+        <div class="card">
+          <div class="card-header"><h3>行程列表</h3><button class="btn btn-sm btn-gold" onclick="openTourModal()">＋ 新增行程</button></div>
+          <div class="card-body" style="padding:0"><div class="table-wrap"><table>
+            <thead><tr><th>排序</th><th>圖示</th><th>行程名稱</th><th>目的地</th><th>起價</th><th>標籤</th><th>狀態</th><th>操作</th></tr></thead>
+            <tbody id="toursTable"></tbody>
+          </table></div></div>
+        </div>
+      </div>
+
+      <!-- 諮詢收件匣 -->
+      <div id="page-inquiries" class="page">
+        <div class="card">
+          <div class="card-header"><h3>諮詢收件匣</h3>
+            <div class="filter-bar">
+              <select id="inqFilter" onchange="loadInquiries()">
+                <option value="all">全部</option><option value="unread">未讀</option>
+                <option value="read">已讀</option><option value="replied">已回覆</option>
+              </select>
+            </div>
+          </div>
+          <div class="card-body" style="padding:0"><div class="table-wrap"><table>
+            <thead><tr><th>狀態</th><th>姓名</th><th>電話</th><th>Email</th><th>諮詢行程</th><th>時間</th><th>操作</th></tr></thead>
+            <tbody id="inqTable"></tbody>
+          </table></div></div>
+        </div>
+      </div>
+
+      <!-- 公司資訊 -->
+      <div id="page-company" class="page">
+        <div class="card"><div class="card-header"><h3>公司基本資訊</h3></div><div class="card-body">
+          <div class="gr2">
+            <div class="fg"><label>公司名稱</label><input id="ci-company_name"></div>
+            <div class="fg"><label>執照字號</label><input id="ci-license"></div>
+            <div class="fg span2"><label>公司地址</label><input id="ci-address"></div>
+            <div class="fg"><label>服務電話</label><input id="ci-phone"></div>
+            <div class="fg"><label>免費專線</label><input id="ci-phone_free"></div>
+            <div class="fg"><label>電子信箱</label><input type="email" id="ci-email"></div>
+            <div class="fg"><label>LINE 帳號</label><input id="ci-line_id"></div>
+            <div class="fg"><label>平日服務時間</label><input id="ci-hours_weekday"></div>
+            <div class="fg"><label>週六服務時間</label><input id="ci-hours_saturday"></div>
+          </div>
+          <div style="text-align:right"><button class="btn btn-primary" onclick="saveCompany()">儲存公司資訊</button></div>
+        </div></div>
+      </div>
+
+      <!-- 修改密碼 -->
+      <div id="page-password" class="page">
+        <div class="card" style="max-width:420px"><div class="card-header"><h3>修改管理員密碼</h3></div><div class="card-body">
+          <div class="fg"><label>目前密碼</label><input type="password" id="pw-cur" placeholder="輸入目前密碼"></div>
+          <div class="fg"><label>新密碼</label><input type="password" id="pw-new" placeholder="至少 6 個字元"></div>
+          <div class="fg"><label>確認新密碼</label><input type="password" id="pw-cfm" placeholder="再次輸入新密碼"></div>
+          <p class="err-msg" id="pwerr"></p>
+          <button class="btn btn-primary" onclick="savePw()">更新密碼</button>
+        </div></div>
+      </div>
+
+    </div>
+  </div>
+ </div>
+</div>
+
+<!-- 行程 Modal -->
+<div class="overlay" id="tourModal">
+ <div class="modal">
+  <div class="modal-hd"><h3 id="tmTitle">新增行程</h3><button class="mc" onclick="closeTourModal()">✕</button></div>
+  <div class="modal-bd">
+   <input type="hidden" id="t-id">
+   <div class="gr2">
+    <div class="fg span2"><label>行程名稱 *</label><input id="t-title" placeholder="例：日本精選 — 東京・京都・大阪"></div>
+    <div class="fg"><label>目的地</label><input id="t-dest" placeholder="日本"></div>
+    <div class="fg"><label>起價</label><input id="t-price" placeholder="NT$ 39,800"></div>
+    <div class="fg"><label>標籤</label><input id="t-badge" placeholder="熱賣"></div>
+    <div class="fg"><label>Emoji 圖示</label><input id="t-emoji" placeholder="🗾" maxlength="4"></div>
+    <div class="fg span2"><label>行程描述</label><textarea id="t-desc" placeholder="簡短描述這個行程的特色…"></textarea></div>
+    <div class="fg"><label>排序數字（小的排前面）</label><input type="number" id="t-order" min="1" value="1"></div>
+    <div class="fg"><label>是否上架</label>
+      <select id="t-active"><option value="1">上架中</option><option value="0">已下架</option></select>
+    </div>
+    <div class="fg span2"><label>卡片背景色</label><div class="color-picker" id="cPicker"></div><input type="hidden" id="t-bg"></div>
+   </div>
+
+   <!-- 每日行程編輯器 -->
+   <div class="itin-section">
+    <h4>每日行程內容
+      <button type="button" class="btn btn-sm btn-gold" style="margin-left:auto" onclick="itinAdd()">＋ 新增天次</button>
+    </h4>
+    <div id="itinEditor"></div>
+   </div>
+  </div>
+  <div class="modal-ft">
+   <button class="btn btn-ghost" onclick="closeTourModal()">取消</button>
+   <button class="btn btn-primary" onclick="saveTour()">儲存行程</button>
+  </div>
+ </div>
+</div>
+
+<!-- 諮詢詳情 Modal -->
+<div class="overlay" id="inqModal">
+ <div class="modal">
+  <div class="modal-hd"><h3>諮詢詳情</h3><button class="mc" onclick="closeInqModal()">✕</button></div>
+  <div class="modal-bd">
+   <div id="inqDetail"></div>
+   <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
+    <div class="fg"><label>更新狀態</label>
+      <select id="inq-st"><option value="unread">未讀</option><option value="read">已讀</option><option value="replied">已回覆</option></select>
+    </div>
+    <div class="fg"><label>備忘錄</label><textarea id="inq-note" placeholder="記錄回覆內容…"></textarea></div>
+   </div>
+  </div>
+  <div class="modal-ft">
+   <button class="btn btn-danger btn-sm" onclick="delInquiry()">刪除</button>
+   <button class="btn btn-ghost" onclick="closeInqModal()">取消</button>
+   <button class="btn btn-primary" onclick="saveInquiry()">儲存</button>
+  </div>
+ </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════
+// 工具
+// ══════════════════════════════════════════════
+async function http(method, url, body) {
+  const r = await fetch(url, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || '操作失敗');
+  return d;
+}
+
+function toast(msg, type) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'show ' + (type === 'err' ? 'err' : 'ok');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.className = '', 3500);
+}
+
+function stTag(s) {
+  const m = { unread: ['未讀','t-unread'], read: ['已讀','t-read'], replied: ['已回覆','t-replied'] };
+  const [txt, cls] = m[s] || ['—','t-off'];
+  return `<span class="tag ${cls}">${txt}</span>`;
+}
+
+function gotoPage(name, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+  const titles = { dashboard:'儀表板', tours:'行程管理', inquiries:'諮詢收件匣', company:'公司資訊', password:'修改密碼' };
+  document.getElementById('pageTitle').textContent = titles[name] || '';
+  if (name === 'dashboard') loadDashboard();
+  if (name === 'tours') loadTours();
+  if (name === 'inquiries') loadInquiries();
+  if (name === 'company') loadCompany();
+}
+
+// ══════════════════════════════════════════════
+// 登入 / 登出
+// ══════════════════════════════════════════════
+async function doLogin() {
+  try {
+    const r = await http('POST', '/api/admin/login', {
+      username: document.getElementById('lu').value.trim(),
+      password: document.getElementById('lp').value
+    });
+    document.getElementById('lerr').style.display = 'none';
+    enterApp(r.name);
+  } catch { document.getElementById('lerr').style.display = 'block'; }
+}
+
+function enterApp(name) {
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('anSide').textContent = name;
+  document.getElementById('anTop').textContent = name;
+  document.getElementById('av').textContent = name[0] || 'A';
+  loadDashboard();
+  refreshBadge();
+}
+
+async function doLogout() {
+  await http('POST', '/api/admin/logout');
+  location.reload();
+}
+
+(async () => {
+  try { const r = await http('GET', '/api/admin/me'); enterApp(r.name); } catch {}
+})();
+
+// ══════════════════════════════════════════════
+// 儀表板
+// ══════════════════════════════════════════════
+async function loadDashboard() {
+  try {
+    const [tours, inq] = await Promise.all([
+      http('GET', '/api/admin/tours'),
+      http('GET', '/api/admin/inquiries')
+    ]);
+    document.getElementById('s-tours').textContent = tours.length;
+    document.getElementById('s-unread').textContent = inq.counts.unread;
+    document.getElementById('s-total').textContent = inq.counts.total;
+    document.getElementById('s-replied').textContent = inq.counts.replied;
+    const rows = inq.data.slice(0, 8).map(i =>
+      `<tr><td>${i.name}</td><td>${i.phone}</td><td>${i.tour||'—'}</td><td>${stTag(i.status)}</td><td style="font-size:.8rem;color:var(--gray)">${i.created_at}</td></tr>`
+    ).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--gray);padding:24px">尚無諮詢紀錄</td></tr>';
+    document.getElementById('dbInq').innerHTML = rows;
+  } catch(e) { console.error(e); }
+}
+
+async function refreshBadge() {
+  try {
+    const r = await http('GET', '/api/admin/inquiries?status=unread');
+    const c = r.counts.unread;
+    const b = document.getElementById('ubadge');
+    b.textContent = c; b.style.display = c > 0 ? '' : 'none';
+  } catch {}
+}
+
+// ══════════════════════════════════════════════
+// 行程管理
+// ══════════════════════════════════════════════
+let _tours = [];
+
+async function loadTours() {
+  _tours = await http('GET', '/api/admin/tours').catch(() => []);
+  const rows = _tours.map(t => `
+    <tr>
+      <td style="color:var(--gray)">${t.sort_order}</td>
+      <td style="font-size:1.3rem">${t.emoji}</td>
+      <td style="font-weight:600">${t.title}</td>
+      <td>${t.destination}</td>
+      <td style="color:var(--navy)">${t.price}</td>
+      <td><span class="tag t-gold">${t.badge||''}</span></td>
+      <td>${t.is_active ? '<span class="tag t-on">上架</span>' : '<span class="tag t-off">下架</span>'}</td>
+      <td><div class="actions">
+        <button class="btn btn-sm btn-ghost" onclick="openTourModal(${t.id})">編輯</button>
+        <button class="btn btn-sm btn-danger" onclick="delTour(${t.id},'${t.title.replace(/'/g,"\\'")}')">刪除</button>
+      </div></td>
+    </tr>`).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--gray);padding:24px">尚無行程資料</td></tr>';
+  document.getElementById('toursTable').innerHTML = rows;
+}
+
+// ── 色票 ───────────────────────────────────────
+const BG_COLORS = [
+  'linear-gradient(135deg,#ffe4e1,#ffcdd2)',
+  'linear-gradient(135deg,#e8f4fd,#d0eaff)',
+  'linear-gradient(135deg,#fef3e2,#fde68a)',
+  'linear-gradient(135deg,#e0f7f0,#b2f0d8)',
+  'linear-gradient(135deg,#eef2ff,#dbeafe)',
+  'linear-gradient(135deg,#f5f0ff,#ede9fe)',
+  'linear-gradient(135deg,#fff0eb,#ffd6c5)',
+  'linear-gradient(135deg,#f0fdf4,#dcfce7)',
+];
+
+function initColors(selected) {
+  const wrap = document.getElementById('cPicker');
+  wrap.innerHTML = BG_COLORS.map((c, i) =>
+    `<div class="cswatch${(!selected && i===0) || c===selected ? ' sel' : ''}"
+      style="background:${c}" onclick="pickColor(this,'${c}')"></div>`
+  ).join('');
+  document.getElementById('t-bg').value = selected || BG_COLORS[0];
+}
+
+function pickColor(el, val) {
+  document.querySelectorAll('.cswatch').forEach(s => s.classList.remove('sel'));
+  el.classList.add('sel');
+  document.getElementById('t-bg').value = val;
+}
+
+// ── 每日行程 ───────────────────────────────────
+function itinRender() {
+  const rows = document.querySelectorAll('#itinEditor .itin-row');
+  if (rows.length === 0) {
+    document.getElementById('itinEditor').innerHTML =
+      '<p class="itin-empty">尚未加入任何天次，點右上方「＋ 新增天次」開始新增。</p>';
+  }
+}
+
+function itinAdd() {
+  const editor = document.getElementById('itinEditor');
+  // 清除空白提示
+  const empty = editor.querySelector('.itin-empty');
+  if (empty) empty.remove();
+
+  const idx = editor.querySelectorAll('.itin-row').length;
+  const div = document.createElement('div');
+  div.className = 'itin-row';
+  div.innerHTML = `
+    <div class="itin-row-hd">
+      <span>第 ${idx + 1} 天</span>
+      <button type="button" class="btn btn-sm btn-danger" style="padding:4px 10px;font-size:.75rem"
+        onclick="itinDel(this)">✕ 刪除</button>
+    </div>
+    <div class="itin-grid">
+      <div>
+        <div class="itin-label">天次標籤</div>
+        <input class="itin-input itin-day" placeholder="第${idx+1}天" value="">
+      </div>
+      <div>
+        <div class="itin-label">行程標題</div>
+        <input class="itin-input itin-title" placeholder="例：抵達東京・淺草觀光" value="">
+      </div>
+    </div>
+    <div class="itin-label">行程內容說明</div>
+    <textarea class="itin-textarea itin-desc" placeholder="詳細說明當天景點、交通、用餐等安排…"></textarea>
+  `;
+  editor.appendChild(div);
+  div.querySelector('.itin-day').focus();
+}
+
+function itinDel(btn) {
+  btn.closest('.itin-row').remove();
+  itinRender();
+}
+
+function itinLoad(list) {
+  const editor = document.getElementById('itinEditor');
+  editor.innerHTML = '';
+  (list || []).forEach(d => {
+    itinAdd();
+    const rows = editor.querySelectorAll('.itin-row');
+    const last = rows[rows.length - 1];
+    last.querySelector('.itin-day').value   = d.day   || '';
+    last.querySelector('.itin-title').value = d.title || '';
+    last.querySelector('.itin-desc').value  = d.desc  || '';
+  });
+  if (!list || list.length === 0) itinRender();
+}
+
+function itinCollect() {
+  return Array.from(document.querySelectorAll('#itinEditor .itin-row')).map(row => ({
+    day:   row.querySelector('.itin-day').value.trim(),
+    title: row.querySelector('.itin-title').value.trim(),
+    desc:  row.querySelector('.itin-desc').value.trim(),
+  })).filter(d => d.day || d.title || d.desc);
+}
+
+// ── Modal 開關 ─────────────────────────────────
+function openTourModal(id) {
+  document.getElementById('tmTitle').textContent = id ? '編輯行程' : '新增行程';
+  document.getElementById('t-id').value = id || '';
+  if (id) {
+    const t = _tours.find(t => t.id === id);
+    if (!t) return;
+    document.getElementById('t-title').value = t.title;
+    document.getElementById('t-dest').value  = t.destination;
+    document.getElementById('t-price').value = t.price;
+    document.getElementById('t-badge').value = t.badge;
+    document.getElementById('t-emoji').value = t.emoji;
+    document.getElementById('t-desc').value  = t.description;
+    document.getElementById('t-order').value = t.sort_order;
+    document.getElementById('t-active').value = t.is_active;
+    initColors(t.bg_color);
+    itinLoad(t.itinerary || []);
+  } else {
+    ['t-title','t-dest','t-price','t-badge','t-emoji','t-desc'].forEach(i =>
+      document.getElementById(i).value = '');
+    document.getElementById('t-order').value  = _tours.length + 1;
+    document.getElementById('t-active').value = '1';
+    initColors('');
+    itinLoad([]);
+  }
+  document.getElementById('tourModal').classList.add('open');
+}
+
+function closeTourModal() {
+  document.getElementById('tourModal').classList.remove('open');
+}
+
+// ── 儲存行程 ───────────────────────────────────
+async function saveTour() {
+  const id    = document.getElementById('t-id').value;
+  const title = document.getElementById('t-title').value.trim();
+  if (!title) { toast('請填寫行程名稱', 'err'); return; }
+
+  const data = {
+    title,
+    destination: document.getElementById('t-dest').value.trim(),
+    price:       document.getElementById('t-price').value.trim(),
+    badge:       document.getElementById('t-badge').value.trim(),
+    emoji:       document.getElementById('t-emoji').value.trim() || '✈️',
+    description: document.getElementById('t-desc').value.trim(),
+    sort_order:  parseInt(document.getElementById('t-order').value) || 1,
+    is_active:   parseInt(document.getElementById('t-active').value),
+    bg_color:    document.getElementById('t-bg').value,
+    itinerary:   itinCollect(),
+  };
+
+  try {
+    if (id) {
+      await http('PUT', '/api/admin/tours/' + id, data);
+    } else {
+      await http('POST', '/api/admin/tours', data);
+    }
+    closeTourModal();
+    toast(`行程已${id ? '更新' : '新增'}（每日行程 ${data.itinerary.length} 天）`);
+    loadTours();
+  } catch(e) { toast(e.message, 'err'); }
+}
+
+async function delTour(id, name) {
+  if (!confirm(`確定要刪除「${name}」嗎？`)) return;
+  try {
+    await http('DELETE', '/api/admin/tours/' + id);
+    toast('行程已刪除');
+    loadTours();
+  } catch(e) { toast(e.message, 'err'); }
+}
+
+// ══════════════════════════════════════════════
+// 諮詢收件匣
+// ══════════════════════════════════════════════
+let _curInq = null;
+
+async function loadInquiries() {
+  const st = document.getElementById('inqFilter').value;
+  try {
+    const r = await http('GET', '/api/admin/inquiries?status=' + st);
+    const rows = r.data.map(i => `
+      <tr style="${i.status==='unread'?'font-weight:600':''}">
+        <td>${stTag(i.status)}</td>
+        <td>${i.name}</td><td>${i.phone}</td>
+        <td style="font-size:.82rem">${i.email}</td>
+        <td>${i.tour||'—'}</td>
+        <td style="color:var(--gray);font-size:.8rem">${i.created_at}</td>
+        <td><button class="btn btn-sm btn-ghost" onclick="openInq(${i.id})">查看</button></td>
+      </tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--gray);padding:24px">此分類無紀錄</td></tr>';
+    document.getElementById('inqTable').innerHTML = rows;
+    refreshBadge();
+  } catch(e) { toast('載入失敗','err'); }
+}
+
+async function openInq(id) {
+  try {
+    const r = await http('GET', '/api/admin/inquiries');
+    const inq = r.data.find(i => i.id === id);
+    if (!inq) return;
+    _curInq = inq;
+    document.getElementById('inqDetail').innerHTML = `
+      <div class="inq-field"><label>姓名</label><span>${inq.name}</span></div>
+      <div class="inq-field"><label>電話</label><span>${inq.phone}</span></div>
+      <div class="inq-field"><label>Email</label><span>${inq.email}</span></div>
+      <div class="inq-field"><label>諮詢行程</label><span>${inq.tour||'—'}</span></div>
+      <div class="inq-field"><label>需求說明</label><span style="white-space:pre-wrap">${inq.message||'（未填寫）'}</span></div>
+      <div class="inq-field"><label>送出時間</label><span>${inq.created_at}</span></div>`;
+    document.getElementById('inq-st').value   = inq.status;
+    document.getElementById('inq-note').value = inq.note || '';
+    document.getElementById('inqModal').classList.add('open');
+    if (inq.status === 'unread') {
+      await http('PUT', '/api/admin/inquiries/' + id, { status: 'read', note: inq.note || '' });
+      loadInquiries();
+    }
+  } catch(e) { toast('載入失敗','err'); }
+}
+
+function closeInqModal() { document.getElementById('inqModal').classList.remove('open'); }
+
+async function saveInquiry() {
+  if (!_curInq) return;
+  try {
+    await http('PUT', '/api/admin/inquiries/' + _curInq.id, {
+      status: document.getElementById('inq-st').value,
+      note:   document.getElementById('inq-note').value,
+    });
+    closeInqModal(); toast('已儲存'); loadInquiries();
+  } catch(e) { toast(e.message,'err'); }
+}
+
+async function delInquiry() {
+  if (!_curInq || !confirm('確定要刪除這筆諮詢紀錄嗎？')) return;
+  try {
+    await http('DELETE', '/api/admin/inquiries/' + _curInq.id);
+    closeInqModal(); toast('已刪除'); loadInquiries();
+  } catch(e) { toast(e.message,'err'); }
+}
+
+// ══════════════════════════════════════════════
+// 公司資訊
+// ══════════════════════════════════════════════
+async function loadCompany() {
+  try {
+    const info = await http('GET', '/api/admin/company');
+    Object.entries(info).forEach(([k, v]) => {
+      const el = document.getElementById('ci-' + k);
+      if (el) el.value = v;
+    });
+  } catch(e) { toast('載入失敗','err'); }
+}
+
+async function saveCompany() {
+  const keys = ['company_name','address','phone','phone_free','email','line_id','hours_weekday','hours_saturday','license'];
+  const data = {};
+  keys.forEach(k => { data[k] = (document.getElementById('ci-' + k) || {}).value || ''; });
+  try {
+    await http('PUT', '/api/admin/company', data);
+    toast('公司資訊已儲存');
+  } catch(e) { toast(e.message,'err'); }
+}
+
+// ══════════════════════════════════════════════
+// 修改密碼
+// ══════════════════════════════════════════════
+async function savePw() {
+  const cur = document.getElementById('pw-cur').value;
+  const np  = document.getElementById('pw-new').value;
+  const cf  = document.getElementById('pw-cfm').value;
+  const errEl = document.getElementById('pwerr');
+  errEl.style.display = 'none';
+  if (!cur || !np) { errEl.textContent = '請填寫所有欄位'; errEl.style.display = 'block'; return; }
+  if (np !== cf)   { errEl.textContent = '兩次密碼不一致'; errEl.style.display = 'block'; return; }
+  try {
+    await http('PUT', '/api/admin/password', { current: cur, newPassword: np });
+    toast('密碼已更新，即將登出');
+    setTimeout(doLogout, 2000);
+  } catch(e) { errEl.textContent = e.message; errEl.style.display = 'block'; }
+}
+
+// ══════════════════════════════════════════════
+// 點擊遮罩關閉 Modal
+// ══════════════════════════════════════════════
+document.querySelectorAll('.overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+</script>
+</body>
+</html>

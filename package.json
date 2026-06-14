@@ -1,0 +1,14 @@
+{
+  "name": "wanchang-travel",
+  "version": "1.0.0",
+  "description": "萬昌旅行社官網與後台管理系統",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.18.2",
+    "express-session": "^1.17.3"
+  }
+}
